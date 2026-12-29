@@ -4,7 +4,7 @@ Un jeu d'arcade de [Kestrafell](https://kestrafell.com/). Casse le sol pour avan
 
 **Jouer : https://kestrafell.github.io/verglas/** (ouverture le 1er janvier 2027)
 
-Le jeu est gratuit, sans publicité et sans serveur. Les scores restent dans le navigateur.
+Le jeu est gratuit et sans publicité. Les scores restent dans le navigateur. Le site kestrafell.com compte seulement les parties et les défis, par niveau et par vitesse, sans cookie ni identifiant ; une copie du jeu hébergée ailleurs n'envoie rien.
 
 ## Modifier le jeu
 

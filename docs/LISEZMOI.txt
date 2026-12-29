@@ -41,3 +41,6 @@ dossier : la page la charge depuis Google Fonts.
 Le bouton « Ton avis » envoie le message par Web3Forms, après une vérification
 hCaptcha. Rien n'est chargé avant de toucher « Envoyer ». Le bouton n'apparaît
 que sur les adresses de Kestrafell : une copie du jeu ailleurs ne l'affiche pas.
+
+Le site kestrafell.com compte les parties et les défis, par niveau et par vitesse,
+sans cookie ni identifiant. Une copie du jeu hébergée ailleurs n'envoie rien.
