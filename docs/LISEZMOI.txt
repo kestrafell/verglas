@@ -37,3 +37,7 @@ doit les retirer et ne pas se présenter comme venant de Kestrafell.
 COMPOSANTS D'AUTRES AUTEURS
 Police Chakra Petch : SIL Open Font License 1.1. Elle n'est pas dans ce
 dossier : la page la charge depuis Google Fonts.
+
+Le bouton « Ton avis » envoie le message par Web3Forms, après une vérification
+hCaptcha. Rien n'est chargé avant de toucher « Envoyer ». Le bouton n'apparaît
+que sur les adresses de Kestrafell : une copie du jeu ailleurs ne l'affiche pas.
