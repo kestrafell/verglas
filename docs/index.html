@@ -602,7 +602,7 @@ const pl = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 const report = () => {
   // le texte reste court : un résumé, puis les cinq niveaux où l'on tombe le plus par victoire
   const g = save.log, top = Object.keys(g.lv).map(Number).filter(i => L[i] && g.lv[i].f > 1).sort((a, b) => g.lv[b].f/(g.lv[b].w+1)-g.lv[a].f/(g.lv[a].w+1)).slice(0, 5), ids = Object.keys(g.lv).map(Number).sort((a, b) => a-b), sum = k => ids.reduce((n, i) => n+g.lv[i][k], 0), bad = Object.entries(g.bad).map(([k, n]) => `${n} ${{ gros: 'trop gros', pilier: 'sur un pilier', charge: 'sans charge', vide: 'à côté' }[k]}`).join(', ');
-  return ['VERGLAS, mes statistiques', `Joueur : ${save.who || 'sans pseudo'}`, `Depuis le ${g.from} : ${pl(g.visits, 'visite')} sur ${pl(g.days.length, 'jour')}`, `Temps de jeu : ${dur(sum('t'))}`, `Premier trait réussi : ${g.first === null ? 'aucun' : 'après '+dur(g.first)}`, `Réaction médiane : ${median() === null ? 'inconnue' : median().toFixed(1).replace('.', ',')+' s'}, vitesse ${save.mode === 'auto' ? 'adaptée' : 'fixe'} (${gear(tempo(s.i))})`, `Traits refusés : ${bad || 'aucun'}`, `Total : ${pl(sum('f'), 'chute')}, ${pl(sum('w'), 'victoire')}, ${pl(sum('r'), 'partie')} de plus après une victoire`, `Niveaux réussis : ${ids.filter(i => i < N && g.lv[i].w).length} sur ${N}`, `Dernier niveau : ${g.last ? `${L[g.last.i].name}, ${g.last.what}` : 'aucun'}`, ...(top.length ? ['', 'Les plus difficiles pour moi :', ...top.map(i => { const v = g.lv[i]; return `${i === DAY ? 'Plaques du jour' : `${i+1}. ${L[i].name}`} : ${pl(v.f, 'chute')}, ${pl(v.w, 'victoire')}, ${dur(v.t)}`; })] : [])].join('\n');
+  return ['VERGLAS, mes statistiques', `Joueur : ${save.who || 'sans pseudo'}`, `Depuis le ${g.from} : ${pl(g.visits, 'visite')} sur ${pl(g.days.length, 'jour')}`, `Temps de jeu : ${dur(sum('t'))}`, `Premier trait réussi : ${g.first === null ? 'aucun' : 'après '+dur(g.first)}`, `Réaction médiane : ${median() === null ? 'inconnue' : median().toFixed(1).replace('.', ',')+' s'}, vitesse ${save.mode === 'auto' ? 'adaptée' : 'fixe'} (${gear(save.mode === 'auto' && adapts() ? shown() : tempo(s.i))})`, `Traits refusés : ${bad || 'aucun'}`, `Total : ${pl(sum('f'), 'chute')}, ${pl(sum('w'), 'victoire')}, ${pl(sum('r'), 'partie')} de plus après une victoire`, `Niveaux réussis : ${ids.filter(i => i < N && g.lv[i].w).length} sur ${N}`, `Dernier niveau : ${g.last ? `${L[g.last.i].name}, ${g.last.what}` : 'aucun'}`, ...(top.length ? ['', 'Les plus difficiles pour moi :', ...top.map(i => { const v = g.lv[i]; return `${i === DAY ? 'Plaques du jour' : `${i+1}. ${L[i].name}`} : ${pl(v.f, 'chute')}, ${pl(v.w, 'victoire')}, ${dur(v.t)}`; })] : [])].join('\n');
 };
 /* Difficulté : réactivité médiane, ajustée par les chutes et les victoires. Changée seulement entre deux essais. */
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -611,7 +611,10 @@ const median = () => { const q = [...save.react].sort((a, b) => a-b); return q.l
 const SPEED = { calm: .05, luge: .3, mid: .5, slide: .8, fast: 1.2, rocket: 1.9, faster: 2.4, bolt: 4 };
 const tempo = i => { if (save.mode !== 'auto') return SPEED[save.mode] ?? .5; const m = median(), quick = save.react.length < 3 ? .5 : clamp((3.2-m)/2.4); const v = Math.max(0, Math.min(1.2, .15+quick*.7+save.mood+(save.form[i] || 0))); return v < .7 ? v : .7+(v-.7)*3.4; };
 const learn = (i, won) => { save.form[i] = clamp((save.form[i] || 0)+(won ? .12 : -.14), -.7, .4); save.mood = clamp(save.mood+(won ? .04 : -.02), -.2, .3); };
-const pace = i => duel ? duel.d : i === DAY ? DAYPACE : Math.round(tempo(i)*100)/100;
+const pace = i => duel ? duel.d : i === DAY ? DAYPACE : save.mode === 'auto' && save.next != null ? save.next : Math.round(tempo(i)*100)/100;
+// vitesse à montrer : celle de la partie en cours ou, une fois le plateau gagné, celle promise pour la suite (save.next)
+const adapts = () => s.by === 'auto' && !duel && s.i !== DAY;
+const shown = () => adapts() && s.state === 'won' && save.next != null ? save.next : s.d;
 let ready = 0;
 const start = i => {
   if (duel && duel.i !== i) duel = null; if (i !== DAY || duel || old === dayNo()) old = 0; if (i === DAY && !duel) loadDay(old || dayNo());
@@ -620,6 +623,7 @@ const start = i => {
   if (i < N && !duel) save.lvl = i; save.tries[i] = (save.tries[i] || 0)+1; keep();
   s = SIM.make(i, pace(i)); s.by = save.mode; run = []; ticks = 0; official = false; gh = duel?.cuts.length ? SIM.make(i, pace(i)) : null; gq = duel ? duel.cuts.slice() : []; ready = 0; drag = null; stop = over = acc = 0; fx = []; falling = []; trail = []; rings = []; veins = []; seams = []; pops = []; decals = []; ghosts = []; combo = comboT = zoom = flash = bullet = 0; heat *= .5; lean = [0, 0]; rope = []; chips = 0; document.body.className = zone(); noteT = 0;
   $('name').textContent = L[i].name; $('end').classList.remove('on'); hud();
+  if (adapts()) { const now = rank(s.d), was = save.gear; save.next = null; save.gear = now; keep(); if (was != null && was !== now) tell(`Vitesse ${GEARS[now][1]}${now < was ? ', un peu plus calme' : ''}.`, 2.5); }
 };
 const ice = () => Math.round(SIM.area(s.plate)/s.a0*100);
 // bilan personnel sur ce niveau, compté à part pour chaque vitesse (toutes les plaques du jour ensemble)
@@ -638,19 +642,20 @@ const PICS = [
 ];
 const icon = (n, z) => `<svg width="${z}" height="${z}" viewBox="0 0 32 32" stroke="#071d2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${PICS[n]}</svg>`;
 const rank = d => GEARS.findIndex(q => d < q[0]), gear = d => GEARS[rank(d)][1];
-// à la fin d'un plateau gagné, seulement si la vitesse s'adapte : une fête si on gagne dans une catégorie plus rapide que la fois d'avant, une ligne sobre si c'est l'inverse
+// à la fin d'un plateau gagné, seulement si la vitesse s'adapte : on fixe la vitesse de la partie suivante, et on annonce celle-là. Fête si elle monte de catégorie, ligne sobre si elle descend
 const tellGear = () => {
-  const q = $('gear'), old = save.gear, now = rank(s.d); q.className = ''; q.textContent = ''; if (duel || s.i === DAY) return;
+  const q = $('gear'); q.className = ''; q.textContent = ''; if (duel || s.i === DAY) return;
   if (s.by !== 'auto') { q.textContent = `Vitesse fixée par toi : ${gear(s.d)}.`; return; }
-  save.gear = now; keep(); if (old === undefined || old === null || old === now) return;
-  if (now < old) { q.textContent = `Vitesse : ${GEARS[now][1]}, un peu plus calme.`; return; }
-  q.className = 'up'; const t = document.createElement('b'); t.textContent = `Vitesse ${GEARS[now][1]} !`; q.innerHTML = icon(now, 46); const w = document.createElement('span'); w.append(t, GEARS[now][2]); q.append(w);
+  if (save.mode !== 'auto') return;
+  save.next = null; save.next = pace(Math.min(N-1, s.i+1)); const old = rank(s.d), now = rank(save.next); save.gear = now; keep(); hud(); if (old === now) return;
+  if (now < old) { q.textContent = `On passe à ${GEARS[now][1]}, un peu plus calme.`; return; }
+  q.className = 'up'; const t = document.createElement('b'); t.textContent = `On passe à ${GEARS[now][1]} !`; q.innerHTML = icon(now, 46); const w = document.createElement('span'); w.append(t, GEARS[now][2]); q.append(w);
   setTimeout(() => { [0, 4, 7, 12, 16].forEach((n, i) => setTimeout(() => tone(note5(n), note5(n+2), .22, .18, 'square'), i*75)); hiss(3000, .6, .6); buzz([30, 40, 30, 40, 90]); for (let i = 0; i < 5; i++) setTimeout(() => burst(10+Math.random()*80, Math.random()*150, 24, PARTY, 55, 1.6), i*90); }, 560);
 };
 const tallyGear = k => { const g = lv(s.i).g ??= {}; (g[gear(s.d)] ??= [0, 0])[k]++; };
 const hud = () => {
-  const b = $('mine'), nom = gear(s.d); b.hidden = !duel && s.i !== DAY && !save.best[0] && !save.lvl;
-  if (b.dataset.k !== nom) { b.dataset.k = nom; b.innerHTML = icon(rank(s.d), 34); b.title = `Vitesse ${nom}`; b.setAttribute('aria-label', `Vitesse ${nom}. Changer de vitesse`); }
+  const b = $('mine'), nom = gear(shown()); b.hidden = !duel && s.i !== DAY && !save.best[0] && !save.lvl;
+  if (b.dataset.k !== nom) { b.dataset.k = nom; b.innerHTML = icon(rank(shown()), 34); b.title = `Vitesse ${nom}`; b.setAttribute('aria-label', `Vitesse ${nom}. Changer de vitesse`); }
   const t = s.waves ? `Vague ${Math.max(1, s.wave)}/${s.waves}, sol ${ice()} %` : `${s.e.length} cible${s.e.length > 1 ? 's' : ''}, ${s.cuts} / ${L[s.i].par} fissures`; if ($('count').textContent !== t) $('count').textContent = t; const q = result(), n = points(s.state === 'lost' ? q : { ...q, g: 1 }), v = `${thou(n)} pt${n > 1 ? 's' : ''}`; if ($('live').textContent !== v) $('live').textContent = v; };
 const HELP = ['Casse le sol pour avancer : tu pars à l\'opposé du trait.', 'Plus le morceau est gros, plus tu vas loin. Maximum : 22 % du sol.', 'Le pilier bloque les fissures. Contourne-le.', 'Croc bondit tout droit. Esquive, ou fonce-lui dessus pour le sonner.', 'La pente dévie les tirs. Un tir reçu te pousse hors de ta route.', 'Le sol s\'effrite. Ne traîne pas.', 'Trois vagues, une seule plaque. Coupe petit.', 'Filou s\'enfuit quand son sol craque. Il s\'essouffle : coupe une deuxième fois.', 'Le rebord te renvoie, mais il protège aussi les cibles.', 'Quatre bandes, quatre coins ouverts. Joue les rebonds.', 'Les tirs ricochent. Casse un rebord pour ouvrir la vitrine.', 'Coince Filou contre le verre.', 'Béton : un trait l\'entaille et t\'attire. Repasse dessus pour casser.', 'Mastoc est trop lourd pour glisser. Fais tomber sa dalle.', 'Entaille d\'abord, casse au bon moment.', 'Sous une dalle, il faut deux traits : Filou aura le temps de fuir.', 'Bleu attire, rouge repousse. Chaque trait inverse l\'aimant.', 'Deux aimants opposés : ta trajectoire se courbe en S.', 'Les tirs se courbent aussi. Cache-toi derrière un aimant.', 'Trois aimants. Compte tes traits pour choisir leur sens.', 'Un Croc seul reste dangereux. Attire-le vers le bord.', 'Garde du sol pour la troisième vague.', 'Rebonds et aimants ensemble. Suis la courbe avant de lâcher.', 'Tout ce que tu sais, au dernier étage.', 'Torche allumée, Soudo recolle tout. Fais-le souder, puis casse sous ses pieds.', 'Une petite coupe pour l\'occuper, une vraie juste après.', 'Une entaille qui traîne, Soudo la rebouche. Entaille puis casse vite.', 'Occupe Soudo avant de viser Filou.', 'Deux Soudo dans la dernière vague : deux soudures à user.', 'Fais tomber les Soudo d\'abord, le reste suivra.', 'La même plaque pour tout le monde. Garde le plus de sol possible.'];
 const WHY = { gros: 'Morceau trop gros', pilier: 'Bloqué par le pilier', charge: 'Lame pas rechargée', vide: 'Le trait ne coupe rien' };
@@ -1224,7 +1229,7 @@ const show = to => {
   $('list').innerHTML = L.slice(0, N).map((l, i) => { const b = save.best[i], n = save.tries[i] || 0; return `${PART[i] ? `<li><h3>${PART[i]}</h3></li>` : ''}<li><button data-i="${i}"${i === s.i ? ' aria-current="true"' : ''}>${i+1}. ${l.name}<span>${b ? `${b[0]+b[1]+b[2]} / 3, ` : ''}${n} essai${n > 1 ? 's' : ''}</span></button></li>`; }).join('');
   calNow(s.i === DAY ? L[DAY].n : 0); dayButton(); $('code').value = ''; $('codesay').textContent = ''; tellMode(); $('heard').textContent = ''; $('snd').checked = save.snd; $('mus').checked = save.mus; $('soft').checked = calm; $('end').classList.remove('on'); $('pick').classList.add('on'); setTab(typeof to === 'string' ? to : tab);
 };
-const tellMode = () => { const at = rank(tempo(s.i)); $('scale').innerHTML = `<button data-m="auto" aria-pressed="${save.mode === 'auto'}">Adaptée à moi</button>`+Object.keys(SPEED).map((m, i) => `<button data-m="${m}" aria-pressed="${save.mode === m}"${save.mode === 'auto' && i === at ? ' class="now"' : ''}>${icon(i, 34)}<span>${GEARS[i][1]}</span></button>`).join(''); const m = median(), me = lv(s.i).g?.[gear(s.d)] || [0, 0]; $('mood').textContent = save.mode === 'auto' ? (save.react.length < 3 ? 'Le jeu observe tes premiers traits.' : `Tu réagis en ${m.toFixed(1).replace('.', ',')} s environ. Vitesse actuelle : ${gear(tempo(s.i))}.`) : `Vitesse fixée par toi : ${gear(tempo(s.i))}. Elle ne change plus.`; if (s.i === DAY || duel) $('mood').textContent += ` ${duel ? 'Ce défi' : 'La plaque du jour'} garde sa propre vitesse.`; else if (s.by !== save.mode) $('mood').textContent += ' À partir du prochain essai : cette partie garde sa vitesse.'; if (me[0]+me[1]) $('mood').textContent += ` ${s.i === DAY ? 'Tes plaques du jour' : 'Ce niveau'} en ${gear(s.d)} : ${pl(me[0], 'victoire')}, ${pl(me[1], 'chute')}.`; };
+const tellMode = () => { const cur = adapts() ? shown() : tempo(s.i), at = rank(cur); $('scale').innerHTML = `<button data-m="auto" aria-pressed="${save.mode === 'auto'}">Adaptée à moi</button>`+Object.keys(SPEED).map((m, i) => `<button data-m="${m}" aria-pressed="${save.mode === m}"${save.mode === 'auto' && i === at ? ' class="now"' : ''}>${icon(i, 34)}<span>${GEARS[i][1]}</span></button>`).join(''); const m = median(), me = lv(s.i).g?.[gear(s.d)] || [0, 0]; $('mood').textContent = save.mode === 'auto' ? (save.react.length < 3 ? 'Le jeu observe tes premiers traits.' : `Tu réagis en ${m.toFixed(1).replace('.', ',')} s environ. Vitesse actuelle : ${gear(cur)}.`) : `Vitesse fixée par toi : ${gear(tempo(s.i))}. Elle ne change plus.`; if (s.i === DAY || duel) $('mood').textContent += ` ${duel ? 'Ce défi' : 'La plaque du jour'} garde sa propre vitesse.`; else if (s.by !== save.mode) $('mood').textContent += ' À partir du prochain essai : cette partie garde sa vitesse.'; if (me[0]+me[1]) $('mood').textContent += ` ${s.i === DAY ? 'Tes plaques du jour' : 'Ce niveau'} en ${gear(s.d)} : ${pl(me[0], 'victoire')}, ${pl(me[1], 'chute')}.`; };
 const shut = () => { $('pick').classList.remove('on'); if (note.startsWith('Vitesse ')) noteT = 0; if (s.state === 'play' && !duel && s.i !== DAY && s.by !== save.mode) tell(save.mode === 'auto' ? 'Vitesse adaptée à toi au prochain essai.' : `Vitesse ${gear(tempo(s.i))} au prochain essai.`, 3); if (s.state === 'won') start(s.i); };
 $('list').onclick = e => { const b = e.target.closest('button'); if (b) { $('pick').classList.remove('on'); wake(); duel = null; start(+b.dataset.i); } };
 // bouton son : le jeu est en pause, la musique continue pour qu'on l'entende
@@ -1239,7 +1244,7 @@ $('noall').onclick = () => { save.snd = save.mus = !save.snd && !save.mus; setSo
 $('sonx').onclick = () => $('son').classList.remove('on');
 $('son').onclick = e => { if (e.target === $('son')) $('son').classList.remove('on'); };
 $('snd').onchange = e => { save.snd = e.target.checked; setSon(); };
-$('scale').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (!m) return; save.mode = m; keep(); tellMode(); if (s.state === 'play' && !s.cuts && !duel && s.i !== DAY) { s = SIM.make(s.i, pace(s.i)); s.by = save.mode; run = []; ticks = 0; } tellMode(); };
+$('scale').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (!m) return; save.mode = m; save.next = null; keep(); tellMode(); if (s.state === 'play' && !s.cuts && !duel && s.i !== DAY) { s = SIM.make(s.i, pace(s.i)); s.by = save.mode; run = []; ticks = 0; } tellMode(); };
 $('mus').onchange = e => { save.mus = e.target.checked; setSon(); };
 $('soft').onchange = e => { calm = save.soft = e.target.checked; keep(); };
 for (const x of ['pointerdown', 'keydown']) addEventListener(x, () => { idle = 0; }, true);
@@ -1301,7 +1306,7 @@ const WIPE = {
   best: ['Scores de tous les niveaux', 'Scores des niveaux effacés.', () => { const d = save.log.lv[DAY]; save.best = {}; save.tries = {}; save.form = {}; save.log.lv = d ? { [DAY]: d } : {}; save.lvl = 0; }],
   cal: ['Calendrier (sauf aujourd\'hui)', 'Calendrier effacé. La plaque d\'aujourd\'hui est gardée.', () => { const n = dayNo(), c = save.cal?.[n]; save.cal = c ? { [n]: c } : {}; save.streak = save.streak?.n === n ? { n, c: 1 } : null; delete save.log.lv[DAY]; }],
   stat: ['Statistiques (les scores restent)', 'Statistiques effacées. Tes scores sont gardés.', () => { save.log = { ...blank(), visits: 1, days: [today()] }; before = 0; }],
-  pace: ['Vitesse et rythme mesuré', 'Vitesse remise sur « Adaptée à moi ».', () => { save.mode = 'auto'; save.react = []; save.form = {}; save.mood = 0; }],
+  pace: ['Vitesse et rythme mesuré', 'Vitesse remise sur « Adaptée à moi ».', () => { save.mode = 'auto'; save.next = save.gear = null; save.react = []; save.form = {}; save.mood = 0; }],
   who: ['Pseudo', 'Pseudo effacé.', () => { save.who = ''; $('who').value = ''; }]
 };
 const wipeList = () => {
