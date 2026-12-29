@@ -8,7 +8,7 @@ index.html est fabriqué à partir de shell.html (page, dessins, sons) et de
 sim.js (règles du jeu). Après une modification : node build.js
 node site.js prépare le dossier docs/ : le jeu, plus une image d'aperçu par plaque
 du jour et par niveau pour les messageries. À relancer si le jeu change.
-bots.js, many.js et solve.js font jouer des robots pour mesurer la difficulté.
+bots.js, many.js, solve.js et arene.js font jouer des robots pour mesurer la difficulté.
 
 LICENCES
 Copyright (C) 2026 Kestrafell

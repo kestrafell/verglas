@@ -12,7 +12,7 @@ Le jeu est gratuit et sans publicité. Les scores restent dans le navigateur. Le
 - `sim.js` : les règles
 - `node build.js` fabrique `index.html`
 - `node site.js` prépare `docs/`, le dossier mis en ligne (demande Playwright et Chromium)
-- `bots.js`, `many.js`, `solve.js` : des robots qui jouent, pour mesurer la difficulté
+- `bots.js`, `many.js`, `solve.js`, `arene.js` : des robots qui jouent, pour mesurer la difficulté
 
 Les plaques du jour et les niveaux existants ne doivent plus changer après l'ouverture : les défis déjà envoyés ne se rejoueraient plus à l'identique.
 
