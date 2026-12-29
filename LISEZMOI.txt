@@ -1,0 +1,39 @@
+VERGLAS
+Un jeu de Kestrafell. Version 1.0, janvier 2027. Contact : https://kestrafell.com/
+
+Le jeu tient dans docs/index.html. Pour y jouer chez soi, ouvrir ce fichier dans
+un navigateur.
+
+index.html est fabriqué à partir de shell.html (page, dessins, sons) et de
+sim.js (règles du jeu). Après une modification : node build.js
+node site.js prépare le dossier docs/ : le jeu, plus une image d'aperçu par plaque
+du jour et par niveau pour les messageries. À relancer si le jeu change.
+bots.js, many.js et solve.js font jouer des robots pour mesurer la difficulté.
+
+LICENCES
+Copyright (C) 2026 Kestrafell
+
+Code : GNU General Public License, version 3 ou toute version ultérieure
+(GPL-3.0-or-later). Texte complet dans LICENSE.txt. Sans aucune garantie.
+
+Dessins, sons et textes du jeu : Creative Commons Attribution - Partage dans
+les mêmes conditions 4.0 (CC BY-SA 4.0). Texte dans LICENSE-dessins-sons.txt.
+Ils sont fabriqués par le code ; ce code est sous GPL comme le reste.
+
+Permission supplémentaire (GPL version 3, article 7) : vous pouvez diffuser
+ce programme, modifié ou non, par une boutique d'applications dont les
+conditions limitent l'usage des copies reçues par elle, à condition que le
+code source correspondant soit aussi offert au public, sous la GPL, par un
+autre moyen sans ces limites.
+
+Additional permission under GNU GPL version 3 section 7: you may convey this
+program, modified or not, through an app store whose terms restrict the use of
+copies obtained from it, provided the corresponding source is also offered to
+the public under the GPL by another means free of those restrictions.
+
+Exclus de ces licences : le nom et le logo Kestrafell. Une version modifiée
+doit les retirer et ne pas se présenter comme venant de Kestrafell.
+
+COMPOSANTS D'AUTRES AUTEURS
+Police Chakra Petch : SIL Open Font License 1.1. Elle n'est pas dans ce
+dossier : la page la charge depuis Google Fonts.
