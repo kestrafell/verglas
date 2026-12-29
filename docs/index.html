@@ -128,8 +128,8 @@ const SIM = (() => {
       e: [['hunter',20,28],['hunter',80,122],['puck',80,30],['puck',20,120]] },
     { name: 'Sous le feu', par: 4, thaw: .2, plate: rect(8,14,84,122), p: [32,92],
       e: [['turret',76,30],['puck',24,30],['turret',76,120],['puck',50,24],['puck',20,122]] },
-    { name: 'Dernier carré', par: 5, thaw: .25, plate: rect(8,14,84,122), p: [50,80],
-      e: [['turret',22,28],['turret',80,122],['hunter',80,30],['puck',20,120],['puck',50,48],['puck',80,72]], pil: [[32,60],[66,100]] },
+    { name: 'Dernier carré', par: 4, thaw: .25, plate: rect(8,14,84,122), p: [50,80],
+      e: [['turret',22,28],['hunter',80,30],['puck',20,120],['puck',80,72]], pil: [[32,60],[66,100]] },
     // Vagues : [type, angle en degrés depuis le centre du sol restant, part du chemin vers le bord]
     { name: 'Livraison', ice: .35, thaw: .08, plate: rect(8,14,84,122), p: [50,75], e: [], waves: [
       [['puck',-120,.8],['puck',60,.8]],
@@ -222,10 +222,10 @@ const SIM = (() => {
       [['mender',-90,.8],['puck',90,.8]],
       [['mender',90,.8],['dodger',-90,.8]],
       [['mender',-60,.8],['hunter',100,.8],['puck',-130,.8]] ] },
-    { name: 'Court-circuit', ice: .3, thaw: .05, mags: [[50,50,1],[50,100,-1]], plate: rect(8,14,84,122), p: [50,75], e: [], waves: [
-      [['mender',-50,.8],['puck',130,.8]],
-      [['mender',120,.8],['turret',-60,.8]],
-      [['mender',-120,.8],['mender',60,.8],['puck',-40,.8]] ] },
+    { name: 'Court-circuit', ice: .3, thaw: .05, mags: [[26,40,-1],[74,110,-1]], plate: rect(8,14,84,122), p: [50,75], e: [], waves: [
+      [['mender',-90,.8],['puck',90,.8]],
+      [['mender',-60,.8],['puck',120,.8]],
+      [['mender',50,.8],['puck',-120,.8],['mender',150,.8]] ] },
     { name: 'Équipe de nuit', ice: .25, thaw: .04, glass: [2,6], mags: [[50,75,-1]], slabs: [[[0,108],[100,108],[100,150],[0,150]]], plate: rect(8,14,84,122), p: [50,60], e: [], waves: [
       [['mender',-90,.8],['puck',90,.8]],
       [['mender',90,.8],['puck',-60,.8],['puck',-130,.8]],
